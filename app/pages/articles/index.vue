@@ -18,9 +18,9 @@ const titleFuse = new Fuse(articles.value!, {
 })
 
 const filteredArticles = computed(() => {
-  if (isNullOrEmpty(titleQuery.value)) return articles.value
-  const match = titleFuse.search(toValue(titleQuery))
-  return match.map(m => m.item)
+  if (isNullOrEmpty(titleQuery.value)) return articles.value;
+  const match = titleFuse.search(toValue(titleQuery));
+  return match.map((m) => m.item);
 })
 
 const result = computed(() => fuse.search(toValue(query)).slice(0, 10))
