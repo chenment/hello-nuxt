@@ -1,12 +1,18 @@
 <script lang="ts" setup>
+import type { ArticlesCollectionItem } from '@nuxt/content'
 import dayjs from 'dayjs'
-// import l from 'lodash'
+import l from 'lodash'
 const { path } = useRoute()
 
 console.log('path', path)
 const { data } = await useAsyncData(path, () => {
   return queryCollection('articles').path(path).first()
 })
+const { data: links } = await useAsyncData(`linked-${path}`, async () => {
+  const res = await queryCollection('articles').where('path', 'NOT LIKE', data.value?.path).all()
+  return l.orderBy(res, (a) => l.intersection(a.tags, data.value?.tags).length).slice(0, 5)
+})
+console.log('data', links.value?.map(item => item.id), data.value?.body.toc)
 
 
 const authorEl = ref<HTMLElement | null>();
@@ -53,6 +59,7 @@ onMounted(() => {
     </header>
     <div ref="articleEl" class="relative w-full flex flex-row item-start gap-4">
       <ContentRenderer id="content" :value="data" class="markdown-content flex-1" />
+      <ArticleMenu v-if="data?.body?.toc" :toc="data?.body.toc" :links="cast<ArticlesCollectionItem[]>(links)" />
     </div>
   </div>
 </template>
